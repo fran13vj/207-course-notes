@@ -47,8 +47,7 @@ public class Point {
   @Override
   public String toString() {
     // TODO
-    return "(" + x + "," + y + ")";
-  }
+    return "(" + x + ", " + y + ")";  }
 
   /**
    * Returns whether {@code o} is a Point with the same x and y as this one.
