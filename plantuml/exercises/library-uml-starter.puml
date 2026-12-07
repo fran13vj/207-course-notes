@@ -27,19 +27,92 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+' Design notes:
+' - Book and DVD differ only in their loan period, so they share an abstract
+'   BorrowableItem that stores the loan period and who has the item.
+' - Reference-only items cannot be borrowed, so only borrowable items realize
+'   the Borrowable interface. ReferenceItem has no borrow() at all.
+' - Member and Librarian both log in to the library, so they share an abstract
+'   User supertype.
+' - A Hold is remembered by the item it is placed on, because that item is
+'   easy to find when it is returned.
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+interface Borrowable {
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + isOnLoan() : boolean
+  + placeHold(member : Member) : void
+  + getLoanPeriodDays() : int
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+abstract class BorrowableItem {
+  - loanPeriodDays : int
+  - borrower : Member
+  - holds : List<Hold>
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + isOnLoan() : boolean
+  + placeHold(member : Member) : void
+  + getLoanPeriodDays() : int
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class Book {
+  + Book(title : String, catalogueNumber : String)
+}
 
-' TODO: add the arrows between all of your types.
+class DVD {
+  + DVD(title : String, catalogueNumber : String)
+}
+
+class ReferenceItem {
+  + ReferenceItem(title : String, catalogueNumber : String)
+}
+
+abstract class User {
+  - name : String
+  + logIn(password : String) : boolean
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + placeHold(item : Borrowable) : void
+  + getLateFee() : double
+  + waiveLateFee() : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Hold {
+  - member : Member
+  - item : Borrowable
+  - datePlaced : LocalDate
+}
+
+class Catalogue {
+  - items : List<Item>
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+}
+
+Item <|-- BorrowableItem
+Item <|-- ReferenceItem
+Borrowable <|.. BorrowableItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
+
+User <|-- Member
+User <|-- Librarian
+
+Catalogue o-- "*" Item
+BorrowableItem --> "0..1" Member : borrower
+BorrowableItem o-- "*" Hold : holds
+Hold --> "1" Member
+Member ..> Borrowable : places holds on
+Librarian ..> Catalogue : adds items to
+Librarian ..> Member : waives late fee
 
 @enduml
