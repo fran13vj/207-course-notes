@@ -6,6 +6,10 @@
  *
  * Relevant reading: 1.4. Strings and 1.4.4. StringBuilder.
  */
+
+import java.util.Arrays;
+import java.util.List;
+
 public class FirstLetters {
 
     public static void main(String[] args) {
@@ -26,6 +30,11 @@ public class FirstLetters {
      */
     public static String firstLetters(String words) {
         // TODO: complete
-        return "";
+        List<String> wordList = Arrays.asList(words.split(" "));
+        String letters = "";
+        for (int i= 0; i < wordList.size(); i +=1) {
+            letters += wordList.get(i).charAt(0);
+        }
+        return letters;
     }
 }
